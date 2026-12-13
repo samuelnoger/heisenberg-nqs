@@ -28,17 +28,6 @@ $$\log \psi_\theta(\sigma) = \sum_{f=1}^{\alpha} \sum_{j=0}^{N-1} \ln\big(2\cosh
 
 Sharing filters across all $N$ periodic shifts reduces the model to just $\alpha N$ trainable parameters (40 weights at $N = 10$, 160 weights at $N = 40$).
 
-## Benchmark Results ($\Delta = 1.0$, PBC, $M_z = 0$)
-
-All NQS runs below use `ConvRBM` with $\alpha = 4$, `marshall_sign=True`, and 600 Adam steps (`CosineAnnealingLR`):
-
-| System | Method | Energy ($E_0$ or $E_0/N$) | Rel. Error | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **$N = 10$** ($252$ states) | Exact Diag (ED) | $-18.061785$ | — | $\langle Z_0 Z_1 \rangle = -0.60206$, $S(\rho_A) = 1.12410$ |
-| **$N = 10$** ($252$ states) | Exact NQS (`ConvRBM`) | $-18.059092$ | $1.49 \times 10^{-4}$ | Fidelity $0.999816$, $\langle Z_0 Z_1 \rangle = -0.60124$, $S(\rho_A) = 1.12461$ |
-| **$N = 10$** ($252$ states) | VMC (512 chains) | $-18.058786 \pm 0.002677$ | $1.66 \times 10^{-4}$ | Matches Exact NQS within statistical error |
-| **$N = 40$** ($1.38 \times 10^{11}$ states) | VMC (512 chains) | $-1.76836 \pm 0.00047$ / site | $3.5 \times 10^{-3}$ | CFT/DMRG $N=40$ ref: $-1.77464$; $N\to\infty$ Bethe Ansatz: $-1.77259$ |
-
 ## Project Structure
 
 ```text
