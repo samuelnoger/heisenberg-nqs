@@ -22,7 +22,7 @@ $$H = J_1 \sum_{\langle i, j \rangle} \left( X_i X_j + Y_i Y_j + \Delta Z_i Z_j 
 3. **Variational Monte Carlo (`src/vmc.py`):** Eliminates explicit basis enumeration and sparse matrices to scale beyond ED onto $6 \times 6$:
    - **2D Parallel MCMC:** Persistent vectorized Metropolis-Hastings chains mixing symmetric nearest-neighbor bond swaps (`nn_swap_prob=0.75`) with global up/down swaps, sampling from $\vert{}\psi_\theta(\sigma)\vert{}^2$.
    - **Matrix-free local energy:** Chunked batched evaluation of $E_{\text{loc}}(\sigma) = \langle \sigma \vert{} H \vert{} \psi_\theta \rangle / \psi_\theta(\sigma)$ over all $J_1$ and $J_2$ bonds.
-   - **Stabilized score-function gradient:** Detached baseline-subtracted surrogate loss $\nabla_\theta E = 2\,\mathbb{E}_{\sigma \sim \vert{}\psi_\theta\vert{}^2}\!\left[(E_{\text{loc}}(\sigma) - \bar{E}_{\text{loc}})\,\nabla_\theta \log \vert{}\psi_\theta(\sigma)\vert{}\right]$ with median-absolute-deviation (MAD) outlier clipping and 2D correlation/structure-factor estimators.
+   - **Stabilized score-function gradient:** Detached baseline-subtracted surrogate loss $`\nabla_\theta E = 2\,\mathbb{E}_{\sigma \sim |\psi_\theta|^2}\!\left[(E_{\text{loc}}(\sigma) - \bar{E}_{\text{loc}})\,\nabla_\theta \log |\psi_\theta(\sigma)|\right]`$ with median-absolute-deviation (MAD) outlier clipping and 2D correlation/structure-factor estimators.
 
 ### 2. Neural Ansatz (`src/nqs.py`)
 `ResNet2DNQS` is a 2D pre-activation circular Residual Network (`channels=24`, `n_blocks=2`) that enforces exact 2D periodic translation invariance (via backend-safe circular padding) and $\mathbb{Z}_2$ spin-flip symmetry ($\psi(-\sigma) = \psi(\sigma)$). For real symmetric Hamiltonians, it parameterizes signed wavefunctions as:
