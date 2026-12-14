@@ -1,4 +1,4 @@
-# 2D $J_1-J_2$ Heisenberg Neural Quantum States (NQS)
+# 2D $J_1\text{-}J_2$ Heisenberg Neural Quantum States (NQS)
 
 A PyTorch and SciPy implementation of **Neural Quantum States** and **Variational Monte Carlo (VMC)** for finding the ground state of the frustrated 2D spin-$1/2$ $J_1\text{--}J_2$ Heisenberg model on a periodic square lattice. The project follows a three-stage validation ladder—from Exact Diagonalization, to exact-sum neural training, to matrix-free MCMC sampling—scaling from $4 \times 4$ ($12{,}870$ basis states) to $6 \times 6$ ($\approx 9.08 \times 10^{9}$ basis states in the $M_z = 0$ sector).
 
