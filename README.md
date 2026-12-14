@@ -8,7 +8,7 @@ We study the 2D $J_1\text{--}J_2$ Heisenberg model on an $L_x \times L_y$ period
 
 $$H = J_1 \sum_{\langle i, j \rangle} \left( X_i X_j + Y_i Y_j + \Delta Z_i Z_j \right) + J_2 \sum_{\langle\langle i, j \rangle\rangle} \left( X_i X_j + Y_i Y_j + \Delta Z_i Z_j \right)$$
 
-*(Note: Energies in Pauli units differ from the standard $\mathbf{S}_i \cdot \mathbf{S}_j$ convention with $\mathbf{S} = \frac{1}{2}\boldsymbol{\sigma}$ by a factor of $4$: $E_{\text{Pauli}} = 4\,E_{\mathbf{S}\cdot\mathbf{S}}$.)*
+> **Note:** Energies in Pauli units differ from the standard $`\mathbf{S}_i \cdot \mathbf{S}_j`$ convention (with $`\mathbf{S} = \frac{1}{2}\boldsymbol{\sigma}`$) by a factor of 4: $`E_{\text{Pauli}} = 4\,E_{\mathbf{S}\cdot\mathbf{S}}`$.
 
 - **Magnetic frustration & phase transition:** Competing nearest-neighbor ($J_1$) and next-nearest-neighbor diagonal ($J_2$) antiferromagnetic couplings drive the system from long-range Néel order peaked at $S(\pi, \pi)$ ($J_2 = 0$), through a strongly frustrated non-magnetic regime around $J_2 / J_1 \approx 0.5$, toward striped order peaked at $S(\pi, 0)$ ($J_2 / J_1 \gtrsim 0.6$).
 - **Magnetization conservation:** Total magnetization $M_z = \sum_i Z_i$ commutes with $H$, allowing both Exact Diagonalization and MCMC sampling to operate strictly inside a fixed `sz_sector` ($M_z = 0$).
@@ -34,16 +34,16 @@ $$\psi_\theta(\sigma) = \exp\!\big(a_\theta(\sigma)\big) \cdot \tanh\!\big(z_\th
 
 ## Benchmark Results
 
-Energies per site $E_0 / N$ in Pauli units ($4 \times E_{\mathbf{S}\cdot\mathbf{S}}$). Exact $6 \times 6$ reference energies are from symmetry-reduced ED (Schulz et al., 1996).
+Energies per site $`E_0 / N`$ in Pauli units ($`4 \times E_{\mathbf{S}\cdot\mathbf{S}}`$). Exact 6 × 6 reference energies are from symmetry-reduced ED (Schulz et al., 1996).
 
-| Lattice ($N$) | $J_2 / J_1$ | Exact ED / Ref | Stage 2 Exact NQS (Rel. Err) | Stage 3 VMC (Rel. Err) |
+| Lattice (N) | J₂ / J₁ | Exact ED / Ref | Stage 2 Exact NQS (Rel. Err) | Stage 3 VMC (Rel. Err) |
 | :--- | :---: | :---: | :---: | :---: |
-| **$4 \times 4$ ($16$)** | $0.0$ | $-2.80712$ | $-2.80710$ (`8.15e-06`, $F = 0.99999$) | $-2.80703 \pm 0.00025$ (`3.28e-05`) |
-| **$4 \times 4$ ($16$)** | $0.5$ | $-2.11448$ | $-2.11430$ (`8.60e-05`, $F = 0.99988$) | $-2.06593 \pm 0.00192$ (`2.30e-02`) |
-| **$6 \times 6$ ($36$)** | $0.0$ | $-2.71549$ | — | $-2.71451 \pm 0.00041$ (`3.59e-04`)\* |
-| **$6 \times 6$ ($36$)** | $0.5$ | $-2.01524$ | — | $-1.99906 \pm 0.00118$ (`8.03e-03`) |
+| **4 × 4 (16)** | 0.0 | -2.80712 | -2.80710 (`8.15e-06`, F = 0.99999) | -2.80703 ± 0.00025 (`3.28e-05`) |
+| **4 × 4 (16)** | 0.5 | -2.11448 | -2.11430 (`8.60e-05`, F = 0.99988) | -2.06593 ± 0.00192 (`2.30e-02`) |
+| **6 × 6 (36)** | 0.0 | -2.71549 | N/A (full sum intractable) | -2.71451 ± 0.00041 (`3.59e-04`)† |
+| **6 × 6 (36)** | 0.5 | -2.01524 | N/A (full sum intractable) | -1.99906 ± 0.00118 (`8.03e-03`) |
 
-*\*Warm-starting $6 \times 6$ ($J_2 = 0.0$) from converged $4 \times 4$ convolutional weights reached $-2.71522 \pm 0.00040$ (`1.01e-04` relative error).*
+† *Warm-starting 6 × 6 (J₂ = 0.0) from converged 4 × 4 convolutional weights reached -2.71522 ± 0.00040 (`1.01e-04` relative error).*
 
 **Note on frustrated VMC ($J_2 = 0.5$):** Stage 2 confirms that `ResNet2DNQS` accurately represents the frustrated non-Marshall sign structure (`8.60e-05` error on $4 \times 4$). Under Stage 3 MCMC training, first-order Adam combined with the signed `tanh` readout plateaus around $\sim 1\text{--}2\%$ due to near-node local-energy variance and ill-conditioned sign-landscape curvature. Replacing Adam + `tanh` with a nodeless complex phase ansatz trained via Minimum-norm Stochastic Reconfiguration (MinSR) is left as future work.
 
