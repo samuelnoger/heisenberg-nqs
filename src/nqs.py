@@ -71,14 +71,19 @@ class ResNet2DNQS(nn.Module):
         pbc: bool = True,
         use_sign: bool = True,
         spin_flip_sym: bool = True,
+        use_phase: bool = False,
     ):
         super().__init__()
+        if use_sign and use_phase:
+            raise ValueError("Choose either use_sign=True (real) or use_phase=True (complex).")
+
         self.lx = lx
         self.ly = ly
         self.channels = channels
         self.n_blocks = n_blocks
         self.pbc = pbc
         self.use_sign = use_sign
+        self.use_phase = use_phase
         self.spin_flip_sym = spin_flip_sym
 
         self.stem = nn.Conv2d(1, channels, kernel_size=3, padding=0)
@@ -100,6 +105,19 @@ class ResNet2DNQS(nn.Module):
         else:
             self.sign_head = None
 
+        if use_phase:
+            self.phase_head = nn.Sequential(
+                nn.Linear(channels, channels),
+                nn.GELU(),
+                nn.Linear(channels, 1),
+            )
+            # Zero only the final layer so phi(sigma) = 0 at t = 0 while keeping
+            # non-zero hidden activations for gradients at step 1
+            nn.init.zeros_(self.phase_head[-1].weight)
+            nn.init.zeros_(self.phase_head[-1].bias)
+        else:
+            self.phase_head = None
+
     def _encode(self, x: torch.Tensor) -> torch.Tensor:
         h = self.stem(_pad2d(x, 1, self.pbc))
         for block in self.blocks:
@@ -115,10 +133,14 @@ class ResNet2DNQS(nn.Module):
         else:
             h = self._encode(x)
 
-        log_amp = self.amp_head(h.sum(dim=(-2, -1))).squeeze(-1)
-        if self.sign_head is not None:
-            sign_val = torch.tanh(self.sign_head(h.mean(dim=(-2, -1))).squeeze(-1))
-        else:
-            sign_val = torch.ones_like(log_amp)
+        pooled_sum = h.sum(dim=(-2, -1))
+        log_amp = self.amp_head(pooled_sum).squeeze(-1)
 
-        return log_amp, sign_val
+        if self.sign_head is not None:
+            second = torch.tanh(self.sign_head(h.mean(dim=(-2, -1))).squeeze(-1))
+        elif self.phase_head is not None:
+            second = self.phase_head(pooled_sum).squeeze(-1)
+        else:
+            second = torch.ones_like(log_amp)
+
+        return log_amp, second
